@@ -1,0 +1,110 @@
+version: 2
+
+models:
+  - name: category_revenue_pivot
+    description: "Pivot table showing revenue per product category for each customer."
+    meta:
+      owner: 'data-eng@streamcart.com'
+      contains_pii: true
+      refresh_frequency: 'daily'
+    columns:
+      - name: customer_id
+        description: "Identifier of the customer."
+      - name: electronics_revenue
+        description: "Revenue generated from the Electronics category."
+      - name: apparel_revenue
+        description: "Revenue generated from the Apparel category."
+      - name: home_revenue
+        description: "Revenue generated from the Home category."
+
+  - name: channel_performance_summary
+    description: "Summary of performance metrics by sales channel and order date."
+    meta:
+      owner: 'data-eng@streamcart.com'
+      contains_pii: true
+      refresh_frequency: 'daily'
+    columns:
+      - name: order_date
+        description: "The date of the orders."
+      - name: channel
+        description: "The sales channel used."
+      - name: total_orders
+        description: "Total number of orders placed."
+      - name: total_gross_revenue
+        description: "Total gross revenue generated."
+      - name: total_net_revenue
+        description: "Total net revenue generated."
+      - name: avg_order_value
+        description: "Average net order value."
+      - name: success_rate_pct
+        description: "Percentage of successful orders."
+      - name: most_used_payment_method
+        description: "The most frequently used payment method."
+
+  - name: channel_revenue_pivot
+    description: "Pivot table showing revenue per sales channel for each customer."
+    meta:
+      owner: 'data-eng@streamcart.com'
+      contains_pii: true
+      refresh_frequency: 'daily'
+    columns:
+      - name: customer_id
+        description: "Identifier of the customer."
+      - name: mobile_app_revenue
+        description: "Revenue generated via the mobile app channel."
+      - name: web_revenue
+        description: "Revenue generated via the web channel."
+      - name: partner_api_revenue
+        description: "Revenue generated via the partner API channel."
+
+  - name: monthly_revenue_summary
+    description: "Summary of monthly sales performance metrics and top categories."
+    meta:
+      owner: 'data-eng@streamcart.com'
+      contains_pii: true
+      refresh_frequency: 'daily'
+    columns:
+      - name: order_year
+        description: "The year of the orders."
+      - name: order_month
+        description: "The month of the orders."
+      - name: total_orders
+        description: "Total number of orders."
+      - name: total_gross_revenue
+        description: "Total gross revenue generated."
+      - name: total_net_revenue
+        description: "Total net revenue generated."
+      - name: avg_order_value
+        description: "Average net order value."
+      - name: total_quantity_sold
+        description: "Total quantity of products sold."
+      - name: unique_customers
+        description: "Number of unique customers."
+      - name: top_category
+        description: "The top performing category by net revenue."
+
+  - name: product_performance
+    description: "Performance metrics for each product including inventory and revenue ranking."
+    meta:
+      owner: 'data-eng@streamcart.com'
+      contains_pii: true
+      refresh_frequency: 'daily'
+    columns:
+      - name: product_id
+        description: "Identifier of the product."
+      - name: product_name
+        description: "The name of the product."
+      - name: category
+        description: "The category of the product."
+      - name: total_orders
+        description: "Total number of orders."
+      - name: total_quantity_sold
+        description: "Total quantity of product sold."
+      - name: total_net_revenue
+        description: "Total net revenue generated."
+      - name: qty_on_hand
+        description: "Quantity of product currently on hand in inventory."
+      - name: reorder_level
+        description: "The reorder level threshold for inventory replenishment."
+      - name: revenue_rank
+        description: "The revenue rank of the product within its category."

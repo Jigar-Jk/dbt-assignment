@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Staging model for client orders, deduplicated and flattened by line items."
+    columns:
+      - name: event_id
+        description: "Primary key for order events."
+        tests:
+          - not_null
+
+      - name: customer_id
+        description: "Customer identifier."
+        tests:
+          - not_null
+
+      - name: product_id
+        description: "Product identifier."
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+      - name: event_type
+        description: "Type of the order event normalized to snake_case."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['order_placed','order_cancelled','add_to_cart','checkout','page_view']
+
+      - name: payment_status
+        description: "Status of the payment."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['success','failed','pending']
+
+      - name: currency_code
+        description: "Currency code."
+        tests:
+          - valid_currency
+
+      - name: quantity
+        description: "Quantity of items ordered."
+        tests:
+          - not_null
+
+      - name: customer_email
+        description: "Cleaned customer email address (MD5 hashed in dev, raw email in prod)."
+        tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: '^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$'
+              config:
+                enabled: "{{ target.name == 'prod' }}"
+      - name: customer_phone
+        description: "Standardized 10-digit customer phone number."
+        tests:
+          - dbt_expectations.expect_column_value_lengths_to_equal:
+              arguments:
+                value: 10
+                row_condition: "customer_phone is not null"
+
+      - name: net_amount
+        description: "Net amount for the order line item after discount."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1000000
+                row_condition: "net_amount is not null"
+
+  - name: stg_products
+    description: "Staging model for product catalog and inventory statistics."
+    columns:
+      - name: product_id
+        description: "Primary key for products."
+        tests:
+          - unique
+          - not_null
+
+      - name: list_price
+        description: "List price of the product."
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= cost_price"
+
+      - name: category
+        description: "Standardized product category name."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Electronics', 'Apparel', 'Home']
+
+      - name: margin_pct
+        description: "Margin percentage calculated for the product."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+                row_condition: "margin_pct is not null"
